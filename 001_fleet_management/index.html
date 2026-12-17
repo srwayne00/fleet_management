@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#153a32">
+    <meta name="description" content="Site responsivo para gerenciar veículos, manutenção, abastecimentos e despesas da frota.">
+    <title>Frota em Dia</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Frota em Dia - início">
+          <span class="brand-mark" aria-hidden="true">F</span>
+          <span class="brand-copy">
+            <strong>Frota em Dia</strong>
+            <small>GESTÃO DA SUA FROTA</small>
+          </span>
+        </a>
+        <div class="topbar-actions">
+          <span class="sync-indicator" id="sync-indicator"><i></i><span>Modo local</span></span>
+          <button class="icon-button" id="install-button" type="button" hidden aria-label="Instalar aplicativo" title="Instalar aplicativo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v4h14v-4"/></svg>
+          </button>
+          <button class="icon-button" id="settings-button" type="button" aria-label="Configurar sincronização" title="Configurar sincronização">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="main-nav" aria-label="Seções da frota">
+        <button class="nav-link active" type="button" data-view="dashboard"><span class="nav-icon">⌂</span>Visão geral</button>
+        <button class="nav-link" type="button" data-view="vehicles"><span class="nav-icon">▣</span>Veículos</button>
+        <button class="nav-link" type="button" data-view="checklist"><span class="nav-icon">✓</span>Checklist</button>
+        <button class="nav-link" type="button" data-view="maintenance"><span class="nav-icon">⚙</span>Manutenção</button>
+        <button class="nav-link" type="button" data-view="fuel"><span class="nav-icon">⛽</span>Abastecimentos</button>
+        <button class="nav-link" type="button" data-view="expenses"><span class="nav-icon">↗</span>Despesas</button>
+        <button class="nav-link" type="button" data-view="documents"><span class="nav-icon">▤</span>Documentos</button>
+      </nav>
+
+      <main id="app-main" class="main-content" tabindex="-1"></main>
+      <footer class="app-footer">
+        <span>Frota em Dia</span>
+        <span id="last-synced"></span>
+      </footer>
+    </div>
+
+    <dialog class="modal" id="record-dialog">
+      <form id="record-form" class="modal-card">
+        <div class="modal-heading">
+          <div>
+            <p class="eyebrow" id="record-eyebrow">FROTA</p>
+            <h2 id="record-title">Novo registro</h2>
+          </div>
+          <button class="icon-button close-button" type="button" data-close="record-dialog" aria-label="Fechar">×</button>
+        </div>
+        <div id="record-fields" class="form-grid"></div>
+        <div class="modal-actions">
+          <button class="button button-quiet" type="button" data-close="record-dialog">Cancelar</button>
+          <button class="button button-primary" type="submit">Salvar registro</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="cloud-dialog">
+      <section class="modal-card cloud-card">
+        <div class="modal-heading">
+          <div>
+            <p class="eyebrow">CONTA E DADOS</p>
+            <h2>Sincronização</h2>
+          </div>
+          <button class="icon-button close-button" type="button" data-close="cloud-dialog" aria-label="Fechar">×</button>
+        </div>
+        <p class="modal-intro">Os dados ficam neste aparelho e podem ser sincronizados com outros usando a mesma conta.</p>
+        <div id="signed-in-panel" class="signed-in-panel" hidden>
+          <div class="account-avatar" aria-hidden="true">✓</div>
+          <div class="account-copy"><strong>Conta conectada</strong><span id="account-email"></span></div>
+          <button class="button button-quiet button-small" id="signout-button" type="button">Sair</button>
+        </div>
+        <div id="cloud-setup">
+          <label class="field-label" for="supabase-url">URL do projeto Supabase</label>
+          <input id="supabase-url" class="text-input" type="url" placeholder="https://seu-projeto.supabase.co" autocomplete="url">
+          <label class="field-label" for="supabase-key">Chave pública (anon / publishable)</label>
+          <input id="supabase-key" class="text-input" type="password" placeholder="Chave pública do projeto" autocomplete="off">
+          <button class="button button-quiet full-width" id="save-cloud-config" type="button">Salvar configuração</button>
+          <p class="field-hint">Use somente a chave pública do Supabase. Nunca coloque a chave service_role aqui.</p>
+          <div class="divider"><span>ENTRAR OU CRIAR CONTA</span></div>
+          <form id="auth-form">
+            <label class="field-label" for="account-email-input">E-mail</label>
+            <input id="account-email-input" class="text-input" type="email" required autocomplete="email">
+            <label class="field-label" for="account-password">Senha</label>
+            <input id="account-password" class="text-input" type="password" required minlength="8" autocomplete="current-password">
+            <div class="auth-actions">
+              <button class="button button-primary" id="auth-submit" type="submit">Entrar</button>
+              <button class="button button-quiet" id="signup-button" type="button">Criar conta</button>
+            </div>
+          </form>
+        </div>
+        <p class="cloud-message" id="cloud-message" role="status"></p>
+        <p class="privacy-note">A sincronização é protegida por autenticação e políticas de acesso no banco de dados.</p>
+      </section>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
